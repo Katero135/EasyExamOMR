@@ -1,0 +1,13 @@
+venv
+.venv
+tests
+test_samples
+tools
+*.db
+*.sqlite3
+static/uploads
+package.json
+package-lock.json
+node_modules
+.claude
+README.md

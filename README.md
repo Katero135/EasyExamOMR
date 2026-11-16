@@ -86,8 +86,10 @@ Thư mục `test_samples/` có 4 ảnh phiếu mẫu để thử bằng tay trê
 - `*.db`: tài khoản, danh sách lớp, điểm sinh viên.
 - `static/uploads/`: ảnh phiếu của sinh viên, file đề và phiếu đã tạo.
 
-## Ghi chú khi đưa lên Vercel (chưa làm)
+## Chạy trên Vercel + Supabase
 
-- **Dữ liệu sẽ mất:** Vercel không giữ lại file ghi ra trong lúc chạy, nên SQLite và `static/uploads/` sẽ mất dữ liệu. Cần chuyển sang database online và chỗ lưu file online. Có gói miễn phí, ví dụ Neon hoặc Turso cho database, Vercel Blob cho file ảnh.
+- **Dữ liệu:** có biến môi trường `DATABASE_URL` (chuỗi kết nối Supabase) thì web dùng PostgreSQL; không có thì dùng file `omr_system.db` trên máy như cũ. Bảng tự tạo ở lần chạy đầu và được bật RLS để chặn truy cập qua API công khai của Supabase.
+- **File:** web không lưu file nào trên máy chủ. File Word của từng mã đề và phiếu PDF được tạo lại mỗi lần tải. Ảnh phiếu đã chấm gửi thẳng về trình duyệt để xem ngay, không lưu lại.
+- **Cấu hình:** `vercel.json` đặt máy chủ ở Singapore (`sin1`), gần Supabase Singapore. `.vercelignore` bỏ `venv`, test, ảnh mẫu, file `.db`.
 - **Giới hạn ảnh:** mỗi lần gửi tối đa khoảng 4,5 MB. Ảnh đã được trình duyệt thu nhỏ còn khoảng 0,3–1 MB nên không sao. Riêng ảnh HEIC mở bằng Chrome đang gửi nguyên file, có thể vượt mức này.
 - **Camera:** chạy được ngay trên Vercel vì đã có HTTPS, và việc tìm góc phiếu diễn ra trong trình duyệt.

@@ -310,11 +310,16 @@ def generate_custom_answer_sheet(subject_name: str, output_path: str, template_p
 
     template_pdf = found_template
 
-    try:
-        pdfmetrics.registerFont(TTFont('Arial', '/System/Library/Fonts/Supplemental/Arial.ttf'))
-        font_name = 'Arial'
-    except Exception:
-        font_name = 'Helvetica'
+    # Font có dấu tiếng Việt: file đi kèm dự án (dùng được trên Vercel) hoặc font của máy Mac / Linux
+    font_name = 'Helvetica'
+    for path in ("static/fonts/Arimo-Regular.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf",
+                 "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        try:
+            pdfmetrics.registerFont(TTFont('SheetFont', path))
+            font_name = 'SheetFont'
+            break
+        except Exception:
+            continue
 
     packet = io.BytesIO()
     can = canvas.Canvas(packet, pagesize=(550, 770))
@@ -337,7 +342,6 @@ def generate_custom_answer_sheet(subject_name: str, output_path: str, template_p
     page.merge_page(overlay_pdf.pages[0])
     writer.add_page(page)
 
-    with open(output_path, "wb") as f_out:
-        writer.write(f_out)
+    writer.write(output_path)  # đường dẫn file hoặc io.BytesIO
 
     return output_path

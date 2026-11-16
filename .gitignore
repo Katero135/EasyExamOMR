@@ -19,3 +19,7 @@ static/uploads/
 .idea/
 *.log
 
+
+# Mật khẩu / chuỗi kết nối
+.env
+.env.*

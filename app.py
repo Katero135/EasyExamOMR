@@ -6,6 +6,8 @@ import shutil
 import json
 import uuid
 import secrets
+import base64
+import tempfile
 from urllib.parse import quote
 import cv2
 import openpyxl
@@ -17,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 
-from database.db import init_db, get_db
+from database.db import init_db, get_db, table_columns
 from core.exam_parser import (
    parse_raw_exam_text,
    generate_formatted_docx,
@@ -49,14 +51,15 @@ templates.env.globals["asset"] = asset
 
 
 init_db()
-os.makedirs("static/uploads", exist_ok=True)
+# Thư mục tạm cho file chỉ dùng trong lúc xử lý (Vercel chỉ cho ghi vào /tmp)
+TMP_DIR = tempfile.gettempdir()
 
 
 # Tự động cập nhật các cột mới cho bảng users nếu chưa có trong DB cũ
 def migrate_users_table():
    conn = get_db()
    cur = conn.cursor()
-   cols = [r[1] for r in cur.execute("PRAGMA table_info(users)").fetchall()]
+   cols = table_columns(conn, 'users')
    if "academic_rank" not in cols:
        cur.execute("ALTER TABLE users ADD COLUMN academic_rank TEXT DEFAULT ''")
    if "degree" not in cols:
@@ -85,7 +88,7 @@ def migrate_ownership():
    conn = get_db()
    conn.execute("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, username TEXT NOT NULL, expires_at REAL NOT NULL)")
    for table in ("classes", "exams"):
-       cols = [r[1] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()]
+       cols = table_columns(conn, table)
        if "owner" not in cols:
            conn.execute(f"ALTER TABLE {table} ADD COLUMN owner TEXT")
    # Dữ liệu tạo trước khi có phân quyền → giao cho tài khoản đầu tiên của hệ thống
@@ -101,12 +104,12 @@ def migrate_ownership():
 def migrate_gradebook():
    """Thông tin học phần (số tín chỉ, giảng viên, trọng số điểm) và điểm quá trình của sinh viên."""
    conn = get_db()
-   cols = [r[1] for r in conn.execute("PRAGMA table_info(classes)").fetchall()]
+   cols = table_columns(conn, 'classes')
    for name, decl in (("credits", "TEXT DEFAULT ''"), ("lecturer", "TEXT DEFAULT ''"),
                       ("weight_process", "REAL DEFAULT 0.3"), ("weight_exam", "REAL DEFAULT 0.7")):
        if name not in cols:
            conn.execute(f"ALTER TABLE classes ADD COLUMN {name} {decl}")
-   if "process_score" not in [r[1] for r in conn.execute("PRAGMA table_info(students)").fetchall()]:
+   if "process_score" not in table_columns(conn, 'students'):
        conn.execute("ALTER TABLE students ADD COLUMN process_score REAL")
    conn.commit()
    conn.close()
@@ -695,7 +698,7 @@ async def export_class_excel(class_id: int, request: Request):
 @app.post("/api/upload-class-excel")
 async def upload_class_excel(request: Request, file: UploadFile = File(...)):
    # Tên file tạm ngẫu nhiên (không dùng tên người dùng gửi lên) và xoá ngay sau khi đọc
-   temp_path = f"static/uploads/{uuid.uuid4().hex}.xlsx"
+   temp_path = os.path.join(TMP_DIR, f"{uuid.uuid4().hex}.xlsx")
    with open(temp_path, "wb") as b:
        shutil.copyfileobj(file.file, b)
    try:
@@ -749,9 +752,7 @@ async def create_exam_variants(payload: ExamInput, request: Request):
            continue
        # Gắn mã đề thi vào tên file để hai đề trùng môn/mã không ghi đè lên nhau
        out_filename = f"De_{payload.subject}_{code}__e{exam_id}.docx".replace(" ", "_").replace("/", "-")
-       out_path = f"static/uploads/{out_filename}"
-
-       answer_key = generate_formatted_docx(questions, code, payload.subject, "Toàn bộ", out_path)
+       answer_key = generate_formatted_docx(questions, code, payload.subject, "Toàn bộ", io.BytesIO())
        cur.execute("INSERT INTO exam_variants (exam_id, variant_code, answer_key, docx_path) VALUES (?, ?, ?, ?)",
                    (exam_id, code, json.dumps(answer_key), out_filename))
 
@@ -857,9 +858,7 @@ async def update_exam_content(exam_id: int, payload: ExamUpdateInput, request: R
    variants = cur.execute("SELECT variant_code, docx_path FROM exam_variants WHERE exam_id = ?", (exam_id,)).fetchall()
    for v in variants:
        code = v["variant_code"]
-       out_filename = v["docx_path"] or f"De_{exam['subject']}_{code}__e{exam_id}.docx".replace(" ", "_").replace("/", "-")
-       out_path = f"static/uploads/{out_filename}"
-       answer_key = generate_formatted_docx(questions, code, exam['subject'], class_label, out_path)
+       answer_key = generate_formatted_docx(questions, code, exam['subject'], class_label, io.BytesIO())
        cur.execute("UPDATE exam_variants SET answer_key = ? WHERE exam_id = ? AND variant_code = ?",
                    (json.dumps(answer_key), exam_id, code))
 
@@ -922,9 +921,7 @@ async def assign_exam_to_classes(payload: AssignClassesInput, request: Request):
        variants = cur.execute("SELECT variant_code, docx_path FROM exam_variants WHERE exam_id = ?", (payload.exam_id,)).fetchall()
        for v in variants:
            code = v["variant_code"]
-           out_filename = v["docx_path"] or f"De_{exam['subject']}_{code}__e{payload.exam_id}.docx".replace(" ", "_").replace("/", "-")
-           out_path = f"static/uploads/{out_filename}"
-           answer_key = generate_formatted_docx(questions, code, exam['subject'], class_label, out_path)
+           answer_key = generate_formatted_docx(questions, code, exam['subject'], class_label, io.BytesIO())
            cur.execute("UPDATE exam_variants SET answer_key = ? WHERE exam_id = ? AND variant_code = ?",
                        (json.dumps(answer_key), payload.exam_id, code))
 
@@ -945,17 +942,13 @@ async def download_answer_sheet(exam_id: int, request: Request):
 
 
    sheet_filename = f"Phieu_Tra_Loi_{exam['subject']}.pdf".replace(" ", "_").replace("/", "-")
-   sheet_path = f"static/uploads/sheet_{exam_id}.pdf"
-
-
-   generate_custom_answer_sheet(
-       subject_name=exam["subject"],
-       output_path=sheet_path,
-       template_pdf="template_sheet.pdf"
+   buf = io.BytesIO()
+   await run_in_threadpool(generate_custom_answer_sheet, exam["subject"], buf, "template_sheet.pdf")
+   return Response(
+       content=buf.getvalue(),
+       media_type="application/pdf",
+       headers={"Content-Disposition": f"inline; filename*=UTF-8''{quote(sheet_filename)}"},
    )
-
-
-   return FileResponse(sheet_path, filename=sheet_filename)
 
 
 @app.get("/api/exams/{exam_id}/variants/{variant_code}/preview")
@@ -992,7 +985,7 @@ async def preview_exam_variant(exam_id: int, variant_code: str, request: Request
 # ==================== CHẤM BÀI THI OMR ====================
 def _migrate_results_table():
     conn = get_db()
-    cols = [r[1] for r in conn.execute("PRAGMA table_info(results)").fetchall()]
+    cols = table_columns(conn, 'results')
     if "answers" not in cols:
         conn.execute("ALTER TABLE results ADD COLUMN answers TEXT")
     if "image_path" not in cols:
@@ -1002,8 +995,6 @@ def _migrate_results_table():
 
 
 _migrate_results_table()
-os.makedirs("static/uploads/scans", exist_ok=True)
-os.makedirs("static/uploads/graded", exist_ok=True)
 
 
 def _match_code(read_code: str, candidates: list[str]) -> str | None:
@@ -1023,6 +1014,15 @@ def _match_code(read_code: str, candidates: list[str]) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
+def _annotated_data_url(img, max_side=1400):
+    h, w = img.shape[:2]
+    k = max_side / max(h, w)
+    if k < 1:
+        img = cv2.resize(img, (round(w * k), round(h * k)), interpolation=cv2.INTER_AREA)
+    ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 78])
+    return "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode() if ok else None
+
+
 @app.post("/api/scan-and-grade")
 async def scan_and_grade(
     request: Request,
@@ -1035,7 +1035,7 @@ async def scan_and_grade(
     if ext not in {".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp"}:
         ext = ".jpg"
     scan_id = uuid.uuid4().hex   # 128 bit ngẫu nhiên → không đoán được đường dẫn ảnh
-    temp_path = f"static/uploads/scans/{scan_id}{ext}"
+    temp_path = os.path.join(TMP_DIR, f"{scan_id}{ext}")
     with open(temp_path, "wb") as b:
         shutil.copyfileobj(sheet_image.file, b)
 
@@ -1058,13 +1058,12 @@ async def scan_and_grade(
         except OMRError as e:
             return {"status": "error", "message": str(e)}
         finally:
-            # Ảnh gốc không cần giữ: đã có ảnh đánh dấu kết quả ở thư mục graded/
+            # Ảnh gốc không giữ lại trên máy chủ
             if os.path.exists(temp_path):
                 os.remove(temp_path)
 
-        graded_name = f"graded/{scan_id}.jpg"
-        await run_in_threadpool(cv2.imwrite, f"static/uploads/{graded_name}", sheet.annotated, [cv2.IMWRITE_JPEG_QUALITY, 82])
-        image_url = f"/static/uploads/{graded_name}"
+        # Ảnh đánh dấu kết quả gửi thẳng về trình duyệt để xem ngay, không lưu trên máy chủ
+        image_url = await run_in_threadpool(_annotated_data_url, sheet.annotated)
 
         variants = {r["variant_code"]: r["answer_key"] for r in conn.execute(
             "SELECT variant_code, answer_key FROM exam_variants WHERE exam_id = ?", (assigned["id"],)).fetchall()}
@@ -1108,7 +1107,7 @@ async def scan_and_grade(
             INSERT INTO results (class_id, student_code, variant_code, score, total_correct, answers, image_path)
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """, (class_id, matched_student, matched_variant, score, correct,
-              json.dumps({str(k): v for k, v in sheet.answers.items()}), image_url))
+              json.dumps({str(k): v for k, v in sheet.answers.items()}), None))
         conn.commit()
         return {**result, "status": "success", "student_code": matched_student, "student_name": names[matched_student]}
     finally:
@@ -1119,13 +1118,25 @@ async def scan_and_grade(
 async def download_doc(filename: str, request: Request):
    name = os.path.basename(filename)
    conn = get_db()
-   owned = conn.execute("""SELECT 1 FROM exam_variants v JOIN exams e ON e.id = v.exam_id
+   v = conn.execute("""SELECT v.variant_code, e.id AS exam_id, e.subject, e.raw_text
+       FROM exam_variants v JOIN exams e ON e.id = v.exam_id
        WHERE v.docx_path = ? AND e.owner = ?""", (name, request.state.user)).fetchone()
-   conn.close()
-   path = os.path.join("static/uploads", name)
-   if not owned or not os.path.isfile(path):
+   if not v:
+       conn.close()
        return _not_found("Không tìm thấy file.")
-   return FileResponse(path, filename=re.sub(r"__e\d+(?=\.docx$)", "", name))
+   assigned = conn.execute("""SELECT c.name FROM classes c JOIN class_assigned_exams cae ON c.id = cae.class_id
+       WHERE cae.exam_id = ?""", (v["exam_id"],)).fetchall()
+   conn.close()
+   class_label = ", ".join(c["name"] for c in assigned) if assigned else "Toàn bộ"
+   buf = io.BytesIO()
+   await run_in_threadpool(generate_formatted_docx, parse_raw_exam_text(v["raw_text"]), v["variant_code"],
+                           v["subject"], class_label, buf)
+   nice_name = re.sub(r"__e\d+(?=\.docx$)", "", name)
+   return Response(
+       content=buf.getvalue(),
+       media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+       headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(nice_name)}"},
+   )
 
 
 if __name__ == "__main__":

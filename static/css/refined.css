@@ -28,7 +28,7 @@
   --shadow-sm: 0 2px 5px -3px #263d2910;
   --shadow: 0 8px 24px -12px #263d2924;
   --shadow-lg: 0 24px 70px -24px #23362c45;
-  --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-serif: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, sans-serif; /* tiêu đề: thân thiện, nét hơi vuông */
   --sidebar-w: 236px;
   --ease: cubic-bezier(.22, 1, .36, 1);
 }
@@ -302,4 +302,50 @@ table.data tbody tr { animation: none; }
 }
 @media print {
   #examPaper { zoom: 1; width: 100%; padding: 0; max-width: none; }
+}
+
+/* ---------- Logo trường + khoa, chữ tiêu đề thân thiện (Plus Jakarta Sans) ---------- */
+.unit-logos { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.unit-logos img { width: 38px; height: 38px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--cream-100), 0 2px 6px -2px #263d2930; }
+.unit-logos.lg img { width: 46px; height: 46px; }
+.sidebar .brand { gap: 12px; padding-bottom: 32px; }
+.sidebar .unit-logos img { box-shadow: 0 0 0 2px #f0f3eb, 0 2px 6px -2px #263d2930; }
+.brand-name { font-weight: 800; letter-spacing: -.02em; font-size: 22px; color: var(--sage-700); }
+.brand-sub { font-size: 10.5px; letter-spacing: .01em; }
+
+.unit-card { margin: 0 6px 18px; padding: 16px 6px 4px; border-top: 1px solid var(--line-strong); }
+.unit-school, .unit-faculty { margin: 0; line-height: 1.45; }
+.unit-school { font-size: 11.5px; font-weight: 600; color: var(--ink-700); }
+.unit-faculty { font-size: 11px; color: var(--ink-500); margin-top: 4px; }
+
+.auth-unit { max-width: 420px; }
+.auth-unit .unit-school { font-size: 12px; }
+
+/* Tiêu đề: đậm hơn, bỏ chữ nghiêng kiểu sách */
+.hero-greet { font-weight: 800; letter-spacing: -.02em; }
+.hero-greet em { font-weight: 800; font-style: normal; color: var(--sage-600); }
+.section-heading h2 { font-weight: 800; letter-spacing: -.015em; }
+.page-title, .detail-head .title, .auth-title { font-weight: 800; letter-spacing: -.015em; }
+.workspace-card h3, .item-card .title, .modal-head h3, .empty h4 { font-weight: 800; letter-spacing: -.01em; }
+.stat-value, .kpi .v { font-family: var(--font-serif); font-weight: 800; }
+.art-caption { font-style: normal; font-weight: 600; }
+.auth-art .quote { font-weight: 800; letter-spacing: -.03em; line-height: 1.25; }
+.auth-art .quote em { font-style: normal; font-weight: 800; color: var(--sage-600); }
+.auth-mobile-brand { font-weight: 800; }
+.topbar-logos { display: none; }
+@media (max-width: 900px) {
+  .topbar-logos { display: inline-flex; margin-right: 10px; gap: 4px; }
+  .topbar-logos img { width: 30px; height: 30px; }
+  .topbar .crumbs { margin-right: auto; }
+}
+/* Lời chào: "Xin chào," một dòng, học vị + tên một dòng; chữ tự nhỏ lại để vừa khung */
+.hero-greet { font-size: clamp(28px, 3.1vw, 44px); line-height: 1.2; }
+.hero-greet em { white-space: nowrap; }
+@media (max-width: 600px) { .hero-greet em { white-space: normal; } }
+@media (max-width: 1200px) and (min-width: 901px) {
+  .sidebar .brand { gap: 9px; padding-left: 4px; padding-right: 4px; }
+  .sidebar .unit-logos { gap: 3px; }
+  .sidebar .unit-logos img { width: 30px; height: 30px; }
+  .sidebar .brand-name { font-size: 18px; }
+  .sidebar .brand-sub { font-size: 9.5px; white-space: nowrap; }
 }

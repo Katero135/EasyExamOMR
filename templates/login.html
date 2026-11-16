@@ -8,7 +8,7 @@
   <link rel="apple-touch-icon" href="/static/E.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('/static/css/app.css') }}">
   <link rel="stylesheet" href="{{ asset('/static/css/refined.css') }}">
@@ -20,7 +20,7 @@
   <!-- Bên trái: minh hoạ -->
   <section class="auth-art">
     <div class="brand" style="padding:0">
-      <div class="brand-mark"><img src="/static/E.png" alt="EasyExam"></div>
+      <span class="unit-logos lg" aria-hidden="true"><img src="/static/img/logo-truong.png" alt=""><img src="/static/img/logo-khoa.png" alt=""></span>
       <div><div class="brand-name">EasyExam</div><div class="brand-sub">Không gian khảo thí cho giảng viên</div></div>
     </div>
 
@@ -37,14 +37,14 @@
 
     <div class="auth-illus" data-illus="login" aria-hidden="true"></div>
 
-    <p class="meta">© EasyExam 2026</p>
+    <div class="auth-unit"><p class="unit-school">Trường Đại học Tài nguyên và Môi trường TP.HCM</p><p class="unit-faculty">Khoa Khí tượng, Thuỷ văn và Tài nguyên nước</p></div>
 
   </section>
 
   <!-- Bên phải: biểu mẫu -->
   <section class="auth-form-wrap">
     <div class="auth-card">
-      <div class="auth-mobile-brand"><span class="mobile-brand-mark">e.</span><span>EasyExam<small>Không gian khảo thí</small></span></div>
+      <div class="auth-mobile-brand"><span class="unit-logos lg" aria-hidden="true"><img src="/static/img/logo-truong.png" alt=""><img src="/static/img/logo-khoa.png" alt=""></span><span>EasyExam<small>Không gian khảo thí</small></span></div>
       <div class="seg" role="tablist" aria-label="Đăng nhập hoặc tạo tài khoản">
         <button type="button" class="on" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginForm">Đăng nhập</button>
         <button type="button" id="tabRegister" role="tab" aria-selected="false" aria-controls="registerForm" tabindex="-1">Tạo tài khoản</button>

@@ -204,7 +204,7 @@
       const hg = $('#hubGreeting');
       if (hg.dataset.name !== d.full_name) {
         hg.dataset.name = d.full_name; delete hg.dataset.split;
-        hg.innerHTML = `Xin chào, <em>${esc(d.full_name)}</em>`;
+        hg.innerHTML = `Xin chào,<br><em>${esc(d.full_name)}</em>`;
         if (S.view === 'hub') Motion.splitWords(hg);
       }
       Motion.countUp($('#statClasses'), d.stats.total_classes);

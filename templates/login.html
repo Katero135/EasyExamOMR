@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập — EasyExam</title>
+  <link rel="icon" type="image/png" href="/static/E.png">
+  <link rel="apple-touch-icon" href="/static/E.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('/static/css/app.css') }}">
+  <link rel="stylesheet" href="{{ asset('/static/css/refined.css') }}">
+</head>
+<body class="auth-page">
+
+<div class="auth">
+
+  <!-- Bên trái: minh hoạ -->
+  <section class="auth-art">
+    <div class="brand" style="padding:0">
+      <div class="brand-mark"><img src="/static/E.png" alt="EasyExam"></div>
+      <div><div class="brand-name">EasyExam</div><div class="brand-sub">Không gian khảo thí cho giảng viên</div></div>
+    </div>
+
+    <div class="reveal">
+      <p class="auth-eyebrow">MỘT NHỊP LÀM VIỆC THẢNH THƠI HƠN</p>
+      <h1 class="quote" id="authQuote">Bớt việc khảo thí.<br>Thêm thời gian cho<br><em>việc giảng dạy.</em></h1>
+      <div class="features">
+        <div class="feature reveal"><i class="fa-solid fa-shuffle"></i>Hoán vị câu hỏi &amp; phương án tự động</div>
+        <div class="feature reveal"><i class="fa-regular fa-file-word"></i>Xem trước và tải đề theo mẫu của khoa</div>
+        <div class="feature reveal"><i class="fa-solid fa-camera-retro"></i>Chấm phiếu trả lời OMR từ ảnh chụp</div>
+        <div class="feature reveal"><i class="fa-solid fa-user-graduate"></i>Quản lý lớp, môn học và bảng điểm</div>
+      </div>
+    </div>
+
+    <div class="auth-illus" data-illus="login" aria-hidden="true"></div>
+
+    <p class="meta">© EasyExam 2026</p>
+
+  </section>
+
+  <!-- Bên phải: biểu mẫu -->
+  <section class="auth-form-wrap">
+    <div class="auth-card">
+      <div class="auth-mobile-brand"><span class="mobile-brand-mark">e.</span><span>EasyExam<small>Không gian khảo thí</small></span></div>
+      <div class="seg" role="tablist" aria-label="Đăng nhập hoặc tạo tài khoản">
+        <button type="button" class="on" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginForm">Đăng nhập</button>
+        <button type="button" id="tabRegister" role="tab" aria-selected="false" aria-controls="registerForm" tabindex="-1">Tạo tài khoản</button>
+      </div>
+
+      <h2 class="auth-title" id="authTitle">Chào mừng thầy/cô trở lại</h2>
+      <p class="auth-sub" id="authSub">Lớp học và những bộ đề của thầy/cô đang ở đây.</p>
+
+      <!-- Đăng nhập -->
+      <form id="loginForm" class="form-grid" role="tabpanel" aria-labelledby="tabLogin">
+        <div class="field">
+          <label for="loginUsername">Tài khoản</label>
+          <div class="input-icon" id="uBox"><i class="fa-regular fa-user"></i><input class="input" id="loginUsername" autocomplete="username" required placeholder="Nhập tên tài khoản của thầy/cô"></div>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Mật khẩu</label>
+          <div class="input-icon" id="pBox"><i class="fa-solid fa-lock"></i><input class="input" type="password" id="loginPassword" autocomplete="current-password" required placeholder="Nhập mật khẩu"></div>
+        </div>
+        <div class="feedback err hidden" id="loginError" role="alert"></div>
+        <button class="btn btn-primary magnet" id="btnLogin" type="submit" style="height:44px;margin-top:6px"><span>Đăng nhập</span><i class="fa-solid fa-arrow-right"></i></button>
+      </form>
+
+      <!-- Đăng ký -->
+      <form id="registerForm" class="form-grid hidden" role="tabpanel" aria-labelledby="tabRegister">
+        <div class="form-row">
+          <div class="field"><label>Học hàm</label><select id="regRank"><option value="">Không có</option><option value="PGS">PGS</option><option value="GS">GS</option></select></div>
+          <div class="field"><label>Học vị</label><select id="regDegree"><option value="ThS">ThS</option><option value="TS">TS</option><option value="CN">CN</option><option value="KS">KS</option><option value="">Không có</option></select></div>
+        </div>
+        <div class="field"><label>Họ và tên</label><input class="input" id="regRawName" required placeholder="Nguyễn Văn A"></div>
+        <div class="field"><label>Khoa</label><select id="regDepartment" class="dept-select"></select></div>
+        <div class="field"><label>Email công vụ</label><input class="input" type="email" id="regEmail" placeholder="nva@hcmunre.edu.vn"></div>
+        <div class="form-row">
+          <div class="field"><label>Tên tài khoản <span class="hint">(tự tạo)</span></label><input class="input mono" id="regUsername" required readonly></div>
+          <div class="field"><label>Mật khẩu</label><input class="input" type="password" id="regPassword" autocomplete="new-password" required placeholder="••••••••"></div>
+        </div>
+        <div class="preview-name"><span>Danh xưng hiển thị</span><b id="regPreview">ThS. —</b></div>
+        <div class="feedback err hidden" id="regError" role="alert"></div>
+        <button class="btn btn-primary" id="btnRegister" type="submit" style="height:44px;margin-top:4px"><span>Tạo tài khoản</span><i class="fa-solid fa-check"></i></button>
+      </form>
+      <p class="auth-footnote"><i class="fa-solid fa-leaf" aria-hidden="true"></i> Một không gian riêng cho công việc giảng dạy.</p>
+    </div>
+  </section>
+</div>
+
+<script src="{{ asset('/static/vendor/gsap.min.js') }}"></script>
+<script src="{{ asset('/static/js/motion.js') }}"></script>
+<script src="{{ asset('/static/js/illustrations.js') }}"></script>
+<script src="{{ asset('/static/js/common.js') }}"></script>
+<script>
+(function () {
+  const { $, api, busy } = U;
+  U.fillDepartments();
+
+  function setMode(mode) {
+    const login = mode === 'login';
+    $('#tabLogin').classList.toggle('on', login);
+    $('#tabRegister').classList.toggle('on', !login);
+    $('#tabLogin').setAttribute('aria-selected', String(login));
+    $('#tabRegister').setAttribute('aria-selected', String(!login));
+    $('#tabLogin').tabIndex = login ? 0 : -1;
+    $('#tabRegister').tabIndex = login ? -1 : 0;
+    $('#loginForm').classList.toggle('hidden', !login);
+    $('#registerForm').classList.toggle('hidden', login);
+    $('#authTitle').textContent = login ? 'Chào mừng thầy/cô trở lại' : 'Tạo tài khoản giảng viên';
+    $('#authSub').textContent = login ? 'Lớp học và những bộ đề của thầy/cô đang ở đây.' : 'Chỉ mất một phút — tên tài khoản được tạo từ họ tên của bạn.';
+    Motion.enterView(login ? $('#loginForm') : $('#registerForm'));
+    (login ? $('#loginUsername') : $('#regRawName')).focus();
+  }
+  $('#tabLogin').onclick = () => setMode('login');
+  $('#tabRegister').onclick = () => setMode('register');
+  document.querySelector('.seg').addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const login = e.key === 'Home' || (e.key !== 'End' && $('#tabRegister').getAttribute('aria-selected') === 'true');
+    setMode(login ? 'login' : 'register');
+    (login ? $('#tabLogin') : $('#tabRegister')).focus();
+  });
+
+  function shortUsername(str) {
+    const parts = String(str || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '';
+    if (parts.length === 1) return parts[0].replace(/[^a-z0-9]/g, '');
+    return (parts.slice(0, -1).map((p) => p[0]).join('') + parts[parts.length - 1]).replace(/[^a-z0-9]/g, '');
+  }
+
+  function updatePreview() {
+    const r = $('#regRank').value, d = $('#regDegree').value;
+    const name = $('#regRawName').value.trim() || '—';
+    const pre = (r ? r + '.' : '') + (d ? d + '.' : '');
+    $('#regPreview').textContent = pre ? `${pre} ${name}` : name;
+  }
+  U.bindRankDegree($('#regRank'), $('#regDegree'), updatePreview);
+
+  $('#regRawName').addEventListener('input', () => {
+    const u = shortUsername($('#regRawName').value);
+    $('#regUsername').value = u;
+    const em = $('#regEmail');
+    if (u && (!em.value || em.value.endsWith('@hcmunre.edu.vn'))) em.value = `${u}@hcmunre.edu.vn`;
+    else if (!u && em.value.endsWith('@hcmunre.edu.vn')) em.value = '';
+    updatePreview();
+  });
+
+  $('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('#loginError'); err.classList.add('hidden');
+    const btn = $('#btnLogin'); busy(btn, true, 'Đang xác thực…');
+    try {
+      const d = await api('/api/login', { method: 'POST', json: { username: $('#loginUsername').value.trim(), password: $('#loginPassword').value } });
+      if (d.status === 'success') { localStorage.setItem('user_name', d.full_name); window.location.replace('/dashboard'); return; }
+      err.textContent = d.message || 'Tài khoản hoặc mật khẩu không chính xác.';
+      err.classList.remove('hidden');
+      ['#uBox', '#pBox'].forEach((s) => { const el = $(s); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); });
+      $('#loginPassword').value = ''; $('#loginPassword').focus();
+    } catch { err.textContent = 'Không kết nối được máy chủ.'; err.classList.remove('hidden'); }
+    busy(btn, false);
+  });
+
+  $('#registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('#regError'); err.classList.add('hidden');
+    const btn = $('#btnRegister'); busy(btn, true, 'Đang tạo tài khoản…');
+    try {
+      const d = await api('/api/register', { method: 'POST', json: {
+        raw_name: $('#regRawName').value.trim(), academic_rank: $('#regRank').value, degree: $('#regDegree').value,
+        department: $('#regDepartment').value, email: $('#regEmail').value.trim(),
+        username: $('#regUsername').value.trim(), password: $('#regPassword').value } });
+      if (d.status === 'success') { localStorage.setItem('user_name', d.full_name); window.location.replace('/dashboard'); return; }
+      err.textContent = d.message || 'Không tạo được tài khoản.'; err.classList.remove('hidden');
+    } catch { err.textContent = 'Không kết nối được máy chủ.'; err.classList.remove('hidden'); }
+    busy(btn, false);
+  });
+
+  updatePreview();
+  Illus.mount();
+  Motion.blobs();
+  Motion.bindMagnet();
+  Motion.splitWords(document.getElementById('authQuote'));
+  U.reveal(document);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Môi trường Python / Node (cài lại bằng requirements.txt và package.json)
+venv/
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+
+# Dữ liệu thật: tài khoản, lớp, điểm sinh viên — KHÔNG đưa lên GitHub
+*.db
+*.sqlite3
+
+# Ảnh phiếu sinh viên, đề và phiếu đã tạo (web tự tạo lại thư mục khi chạy)
+static/uploads/
+
+# File của máy / công cụ
+.DS_Store
+.claude/
+.vscode/
+.idea/
+*.log
+
